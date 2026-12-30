@@ -1,0 +1,23 @@
+<script>
+(function(){ if(!window.Capacitor||!window.Capacitor.isNativePlatform||!window.Capacitor.isNativePlatform()) return;
+  const P=window.Capacitor.Plugins||{};
+  document.documentElement.classList.add('native-app');
+  try{ P.SplashScreen&&P.SplashScreen.hide(); }catch(e){}
+  try{ P.StatusBar&&P.StatusBar.setStyle({style:'DARK'}); }catch(e){}
+  const buzz=(s)=>{ try{ P.Haptics&&P.Haptics.impact({style:s||'LIGHT'}); }catch(e){} };
+  document.addEventListener('click',e=>{
+    if(e.target.closest('[data-season-toggle],.season-tick,input[type=checkbox]')) buzz('MEDIUM');
+    else if(e.target.closest('#btn-dice,[data-dice-reroll]')) buzz('HEAVY');
+    else if(e.target.closest('button')) buzz('LIGHT');
+  },true);
+  try{ P.App&&P.App.addListener('backButton',()=>{
+    const layer=document.querySelector('.dice-layer,.avatar-picker');
+    if(layer){ layer.remove(); return; }
+    const overlay=document.getElementById('overlay');
+    if(overlay&&overlay.classList.contains('open')){ overlay.classList.remove('open'); return; }
+    const back=document.querySelector('[data-go="home"],.back-btn');
+    if(back&&document.querySelector('.detail-hero,.search-box')){ back.click(); return; }
+    P.App.exitApp();
+  }); }catch(e){}
+})();
+</script>

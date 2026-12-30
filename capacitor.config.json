@@ -1,0 +1,17 @@
+{
+  "appId": "dev.polychromatic.screenshelf",
+  "appName": "ScreenShelf",
+  "webDir": "www",
+  "backgroundColor": "#0b0b12",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#0b0b12",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0b0b12"
+    }
+  }
+}
