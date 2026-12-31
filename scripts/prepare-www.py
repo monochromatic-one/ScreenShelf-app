@@ -17,7 +17,7 @@ for d,s in {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}.items():
     p=pathlib.Path(f'android/app/src/main/res/mipmap-{d}'); p.mkdir(parents=True,exist_ok=True)
     src.resize((s,s)).save(p/'ic_launcher.png'); src.resize((s,s)).save(p/'ic_launcher_round.png')
     fg=int(s*108/48)
-    big=src.resize((int(fg*1.25),int(fg*1.25)))
+    big=src.resize((int(fg*1.45),int(fg*1.45)))
     canvas=Image.new('RGBA',(fg,fg),(255,255,255,255))
     canvas.alpha_composite(big,((fg-big.width)//2,(fg-big.height)//2))
     canvas.save(p/'ic_launcher_foreground.png')
