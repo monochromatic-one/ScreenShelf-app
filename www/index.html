@@ -3837,9 +3837,15 @@ async function normalizeImportedLibraryItem(value,mediaType){
 function exportLibrary(){
   const ser=a=>({ tvdbId:a.tvdbId, tmdbId:a.tvdbId, title:a.title, poster:a.poster||null, backdrop:a.backdrop||null, status:a.status, rating:a.rating||null, addedAt:a.addedAt||null, mediaType:a.mediaType||null, mdblistRatings:a.mdblistRatings||null, seasons:(a.seasons||[]).map(s=>({seasonNumber:s.seasonNumber,name:s.name,episodeCount:s.episodeCount,watched:!!s.watched})), tvdbMeta:a.tvdbMeta||a.tmdbMeta||null, tmdbMeta:a.tvdbMeta||a.tmdbMeta||null });
   const payload={ app:'screenshelf-tvdb', version:2, exportedAt:new Date().toISOString(), libraries:{ anime: state.library.map(ser), series: state.showLibrary.map(ser) }};
+  const name='screenshelf-backup-'+new Date().toISOString().slice(0,10)+'.json';
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob); const link=document.createElement('a'); link.href=url; link.download='screenshelf-tvdb-backup-'+new Date().toISOString().slice(0,10)+'.json';
-  document.body.appendChild(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000); showToast('Backup downloaded.');
+  const file=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:'ScreenShelf backup'}).then(()=>showToast('Backup shared.')).catch(()=>{});
+  }else{
+    const url=URL.createObjectURL(blob); const link=document.createElement('a'); link.href=url; link.download=name;
+    document.body.appendChild(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000); showToast('Backup downloaded.');
+  }
 }
 async function syncImportedItems(items){
   if(!cloudSyncUser||!items.length) return {failed:0};
@@ -4531,10 +4537,33 @@ if(!localStorage.getItem('screenshelf-welcomed')){
   w.querySelector('#ss-welcome-go').onclick=()=>w.remove();
 }
 </script><script>
+
+function showAboutSheet(html){
+  let o=document.getElementById('about-overlay');
+  if(!o){o=document.createElement('div');o.id='about-overlay';
+    o.style.cssText='position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.55);display:grid;place-items:end center';
+    o.onclick=e=>{if(e.target===o)o.remove()};
+    document.body.appendChild(o);}
+  o.innerHTML='<div style="background:var(--surface,#16161e);color:var(--text,#fff);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:14px 22px 34px"><div style="width:44px;height:5px;border-radius:99px;background:rgba(128,128,128,.5);margin:0 auto 12px"></div>'+html+'</div>';
+}
+// Poster cache: keep decoded images in memory so back-navigation doesn't reload
+const __imgCache=new Map();
+new MutationObserver(()=>{
+  document.querySelectorAll('img[src^="http"]:not([data-cached])').forEach(img=>{
+    img.dataset.cached='1';
+    const url=img.src;
+    if(__imgCache.has(url)){img.src=__imgCache.get(url);return}
+    fetch(url).then(r=>r.blob()).then(b=>{
+      const obj=URL.createObjectURL(b);__imgCache.set(url,obj);
+      if(img.isConnected)img.src=obj;
+    }).catch(()=>{});
+  });
+}).observe(document.documentElement,{childList:true,subtree:true});
+
 document.addEventListener('click',e=>{
   if(e.target.closest('#about-btn')){
     const dark=document.documentElement.dataset.theme==='dark';
-    openSheet(`<div class="sheet-grip"></div><div style="text-align:center;padding:10px 0 6px;">
+    showAboutSheet(`<div style="text-align:center;padding:10px 0 6px;">
       <img src="logo-transparent.png" class="brand-logo" style="width:130px;height:130px;display:block;margin:0 auto;">
       <div style="font-size:28px;font-weight:800;letter-spacing:-.5px;margin-top:8px;">ScreenShelf</div>
       <div style="opacity:.65;margin-top:4px;">Version 1.0</div>

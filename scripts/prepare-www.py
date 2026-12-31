@@ -16,7 +16,11 @@ src.resize((192,192)).save(www/'icon-192.png')
 for d,s in {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}.items():
     p=pathlib.Path(f'android/app/src/main/res/mipmap-{d}'); p.mkdir(parents=True,exist_ok=True)
     src.resize((s,s)).save(p/'ic_launcher.png'); src.resize((s,s)).save(p/'ic_launcher_round.png')
-    fg=int(s*108/48); src.resize((fg,fg)).save(p/'ic_launcher_foreground.png')
+    fg=int(s*108/48)
+    big=src.resize((int(fg*1.55),int(fg*1.55)))
+    canvas=Image.new('RGBA',(fg,fg),(255,255,255,255))
+    canvas.alpha_composite(big,((fg-big.width)//2,(fg-big.height)//2))
+    canvas.save(p/'ic_launcher_foreground.png')
 for name,(w,h) in {'drawable':(480,800),'drawable-port-mdpi':(320,480),'drawable-port-hdpi':(480,800),'drawable-port-xhdpi':(720,1280),'drawable-port-xxhdpi':(960,1600),'drawable-port-xxxhdpi':(1280,1920),'drawable-land-mdpi':(480,320),'drawable-land-hdpi':(800,480),'drawable-land-xhdpi':(1280,720),'drawable-land-xxhdpi':(1600,960),'drawable-land-xxxhdpi':(1920,1280)}.items():
     p=pathlib.Path(f'android/app/src/main/res/{name}'); p.mkdir(parents=True,exist_ok=True)
     img=Image.new('RGBA',(w,h),(11,11,18,255)); ic=src.resize((min(w,h)//3,)*2)
