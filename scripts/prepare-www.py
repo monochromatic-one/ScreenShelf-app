@@ -1,7 +1,7 @@
 import subprocess, pathlib
 base='https://screenshelf.polychromatic.workers.dev/'
 www=pathlib.Path('www'); (www/'assets').mkdir(parents=True,exist_ok=True)
-files=['index.html','manifest.json','icon-192.png','icon-512.png']+[f'assets/{n}.webp' for n in ['naruto','gojo','power','rem','mai','chika','lucy','shinchan','saitama','luffy']]
+files=['manifest.json']+[f'assets/{n}.webp' for n in ['naruto','gojo','power','rem','mai','chika','lucy','shinchan','saitama','luffy']]
 for f in files: subprocess.run(['curl','-sfL',base+f,'-o',str(www/f)],check=True)
 html=(www/'index.html').read_text(); bridge=pathlib.Path('scripts/native-bridge.html').read_text()
 if 'native-app' not in html: html=html.replace('</body>',bridge+'</body>',1)
