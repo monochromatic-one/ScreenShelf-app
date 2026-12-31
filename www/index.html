@@ -55,11 +55,12 @@
     padding: max(14px, env(safe-area-inset-top)) 18px 14px; background:linear-gradient(var(--bg) 65%, transparent);
     backdrop-filter: blur(6px);
   }
-  .brand{ display:flex; align-items:baseline; gap:8px; }
+  .brand{ display:flex; align-items:center; gap:6px; }
   .brand-mark{ font-size:20px; }
   .brand-name{ font-size:25.5px; font-weight:800; letter-spacing:.01em; }
   .brand-screen{ color:var(--text); }
   .brand-shelf{ color:var(--accent); }
+  [data-theme="dark"] .brand-logo{ filter:invert(1); }
   .topbar-actions{ display:flex; gap:6px; }
   .icon-btn{
     position:relative; width:40px; height:40px; border-radius:12px; border:1px solid var(--border);
@@ -819,8 +820,7 @@
 <div class="app-shell" id="app-shell">
   <div class="topbar">
     <div class="brand">
-      <span class="brand-mark">🍥</span>
-      <span class="brand-name"><span class="brand-screen">𝕾𝖈𝖗𝖊𝖊𝖓</span><span class="brand-shelf">𝕾𝖍𝖊𝖑𝖋</span></span>
+      <span class="brand-name"><span class="brand-screen">𝕾𝖈𝖗𝖊𝖊𝖓</span><span class="brand-shelf">𝕾𝖍𝖊𝖑𝖋</span></span><img src="logo-transparent.png" alt="" class="brand-logo" style="width:42px;height:42px;margin-left:2px">
     </div>
     <div class="topbar-actions">
       <button class="icon-btn" id="btn-dice" title="Pick for me" aria-label="Pick for me">🎲</button>
@@ -2851,12 +2851,9 @@ function renderSettings(){
       <div style="margin-top:10px;"><button class="btn btn-danger btn-sm" id="clear-data-btn">🗑️ Clear all data</button></div>
     </div>
     <div class="divider"></div>
-    <div class="field" style="text-align:center;padding:18px 0 8px;">
-      <img src="icon-512.png" alt="" style="width:84px;height:84px;border-radius:22px;" onerror="this.style.display='none'">
-      <div style="font-size:26px;font-weight:800;letter-spacing:-.5px;margin-top:10px;">ScreenShelf</div>
-      <div style="opacity:.65;margin-top:4px;">Version 1.0</div>
-      <div style="margin-top:12px;">Made by <b>Polychromatic_one</b></div>
-    </div>
+    <button class="library-settings-toggle" type="button" id="about-btn" style="width:100%;text-align:left;">
+      <span class="library-settings-toggle-copy"><span class="library-settings-toggle-title">About ScreenShelf</span><span class="library-settings-toggle-help">Version 1.0</span></span><span aria-hidden="true">›</span>
+    </button>
   `;
 }
 
@@ -4525,7 +4522,7 @@ if(!localStorage.getItem('screenshelf-welcomed')){
   localStorage.setItem('screenshelf-welcomed','1');
   const w=document.createElement('div');
   w.style.cssText='position:fixed;inset:0;z-index:999;background:var(--bg,#0b0b10);color:var(--text,#fff);display:grid;place-items:center;padding:28px;text-align:center;font-family:inherit';
-  w.innerHTML=`<div><img src="icon-512.png" style="width:150px;height:150px;border-radius:36px" onerror="this.style.display='none'">
+  w.innerHTML=`<div><img src="logo-transparent.png" class="brand-logo" style="width:170px;height:170px" onerror="this.style.display='none'">
   <div style="font-size:34px;font-weight:800;letter-spacing:-1px;margin-top:16px">ScreenShelf</div>
   <div style="opacity:.65;margin-top:6px">Version 1.0</div>
   <div style="margin-top:18px">Made by <b>Polychromatic_one</b></div>
@@ -4533,5 +4530,16 @@ if(!localStorage.getItem('screenshelf-welcomed')){
   document.body.appendChild(w);
   w.querySelector('#ss-welcome-go').onclick=()=>w.remove();
 }
+</script><script>
+document.addEventListener('click',e=>{
+  if(e.target.closest('#about-btn')){
+    const dark=document.documentElement.dataset.theme==='dark';
+    openSheet(`<div class="sheet-grip"></div><div style="text-align:center;padding:10px 0 6px;">
+      <img src="logo-transparent.png" class="brand-logo" style="width:130px;height:130px;display:block;margin:0 auto;">
+      <div style="font-size:28px;font-weight:800;letter-spacing:-.5px;margin-top:8px;">ScreenShelf</div>
+      <div style="opacity:.65;margin-top:4px;">Version 1.0</div>
+      <div style="margin-top:14px;">Made by <b>Polychromatic_one</b></div></div>`);
+  }
+});
 </script></body>
 </html>

@@ -7,7 +7,12 @@ html=(www/'index.html').read_text(); bridge=pathlib.Path('scripts/native-bridge.
 if 'native-app' not in html: html=html.replace('</body>',bridge+'</body>',1)
 (www/'index.html').write_text(html)
 from PIL import Image
+import base64
+logo=base64.b64decode(pathlib.Path('logo/icon.b64').read_text())
+(www/'icon-512.png').write_bytes(logo)
 src=Image.open(www/'icon-512.png').convert('RGBA')
+src.resize((192,192)).save(www/'icon-192.png')
+(www/'logo-transparent.png').write_bytes(base64.b64decode(pathlib.Path('logo/logo-transparent.b64').read_text()))
 for d,s in {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}.items():
     p=pathlib.Path(f'android/app/src/main/res/mipmap-{d}'); p.mkdir(parents=True,exist_ok=True)
     src.resize((s,s)).save(p/'ic_launcher.png'); src.resize((s,s)).save(p/'ic_launcher_round.png')
